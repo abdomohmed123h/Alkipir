@@ -18,9 +18,13 @@ public class Employee {
     @SequenceGenerator(name = "employee_seq", sequenceName = "EMPLOYEE_SEQ", allocationSize = 1)
     private Long id;
 
-    @Column(name = "NAME", nullable = false, length = 100)
+    @Column(nullable = false, length = 100)
     private String name;
 
-    @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Column(nullable = false)
+    private String password;
+
+    // FetchType.EAGER عشان authorities تتحمل مباشرة
+    @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Role> roles;
 }
