@@ -5,7 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -42,21 +42,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(exceptionDtos);
     }
-    @ExceptionHandler(UsernameNotFoundException.class)
-    public ResponseEntity<ErrorResponse<String>> handleUsernameNotFoundException(
-            UsernameNotFoundException ex,
-            HttpServletRequest request) {
 
-        ErrorResponse<String> errorResponse = ErrorResponse.<String>builder()
-                .message(ex.getMessage())
-                .errorType(ex.getClass().getSimpleName())
-                .path(request.getRequestURI()) // جايب الـ path من الـ request
-                .status(HttpStatus.NOT_FOUND.value())
-                .timestamp(LocalDateTime.now())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
-    }
 
 }
 
