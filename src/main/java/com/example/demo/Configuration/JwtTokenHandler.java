@@ -44,18 +44,35 @@ public class JwtTokenHandler {
 
     }
     public boolean validateToken(String token) {
-        if (token == null) {
+        // 1. Check for null or empty string
+        if (token == null || token.trim().isEmpty()) {
             return false;
-        }if (jwtParser.isSigned(token)) {
+        }
+
+        try {
+            // 2. Parse the token.
+            // This method validates the signature AUTOMATICALLY.
+            // It will throw an exception if the signature is invalid or the token is malformed.
             Claims claims = jwtParser.parseClaimsJws(token).getBody();
-            Date issuedAt = claims.getIssuedAt();
-            Date expiryDate = claims.getExpiration();
-            if (expiryDate.before(issuedAt)) {
+
+            // 3. Check Expiration against CURRENT TIME (Not IssuedAt)
+            // Note: Most JWT libraries (like JJWT) actually throw an ExpiredJwtException
+            // automatically at step 2, rendering this manual check redundant unless
+            // your parser is configured to ignore expiration.
+            Date expiration = claims.getExpiration();
+            if (expiration != null && expiration.before(new Date())) {
                 return false;
             }
-            return true;}
-        return false;
+
+            return true;
+
+        } catch (Exception e) {
+            throw  new JwtException("Invalid token");
+            // 4. Catch validation errors (ExpiredJwtException, SignatureException, MalformedJwtException)
+            // You should log the error here: logger.error("Invalid JWT: {}", e.getMessage());
+
         }
+    }
 
     }
 

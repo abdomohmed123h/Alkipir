@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -16,19 +17,36 @@ public class SecurityConfig {
     private CustumAuthptoide customAuthProvider;
 
     @Bean
-    public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http
-                .csrf().disable()
+        http.csrf(csrf -> csrf.disable())
 
-                // 🔥 استخدم الـ AuthenticationProvider بتاعك
+                // 🔥 Added: Your Custom Authentication Provider
                 .authenticationProvider(customAuthProvider)
 
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/**").hasRole("ADMIN")
+                // ✅ From Photo: Stateless Session (Best for APIs)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                // ✅ From Photo: Specific URL Permissions
+                .authorizeHttpRequests(api -> api
+                        // 1. /student -> ADMIN or MANGER
+                        .requestMatchers(HttpMethod.GET, "/student").hasAnyRole("ADMIN", "MANGER")
+
+                        // 2. /student/get-student-by-name -> USER
+                        .requestMatchers(HttpMethod.GET, "/student/get-student-by-name").hasRole("USER")
+
+                        // 3. /student/getStudent/** -> ADMIN
+                        .requestMatchers(HttpMethod.GET, "/student/getStudent/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/save-student").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/save-student").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/auth/**").permitAll()
+
+                        // 4. Any other request needs login
                         .anyRequest().authenticated()
-                )
-                .httpBasic(Customizer.withDefaults());
+                );
+
+                // ✅ From Photo: Basic Auth
+//                .httpBasic(Customizer.withDefaults());
 
         return http.build();
     }

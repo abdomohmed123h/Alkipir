@@ -1,9 +1,7 @@
 package com.example.demo.Configuration;
 
 import com.example.demo.Response.ExceptionDto;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.MessageSource;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.validation.FieldError;
@@ -11,7 +9,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -42,6 +39,22 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(exceptionDtos);
     }
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ExceptionDto> handleRuntimeException(RuntimeException ex) {
+
+        String messageKey = ex.getMessage(); // هنا نستخدم key بدل النص
+
+        String messageAr = messageSource.getMessage(
+                messageKey, null, messageKey, new Locale("ar"));
+
+        String messageEn = messageSource.getMessage(
+                messageKey, null, messageKey, new Locale("en"));
+
+        ExceptionDto dto = new ExceptionDto(messageAr, messageEn);
+
+        return ResponseEntity.status(401).body(dto);
+    }
+
 
 
 }
