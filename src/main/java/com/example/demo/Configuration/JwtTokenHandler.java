@@ -29,10 +29,11 @@ public class JwtTokenHandler {
         this.jwtBuilder = Jwts.builder().signWith(key, SignatureAlgorithm.HS256);
         this.jwtParser = Jwts.parserBuilder().setSigningKey(key).build();
     }
+
     public String createToken(Employee employee) {
-//        for (Role role : employee.getRoles()) {
-//
-//        }
+        for (Role role : employee.getRoles()) {
+           role.setEmployee(null);
+        }
         Date now = new Date();
         Date expiryDate = Date.from(now.toInstant().plus(timeExpired));
         return jwtBuilder
@@ -43,36 +44,26 @@ public class JwtTokenHandler {
                 .compact();
 
     }
-    public boolean validateToken(String token) {
-        // 1. Check for null or empty string
-        if (token == null || token.trim().isEmpty()) {
-            return false;
-        }
 
+    public boolean validateToken(String token) {
         try {
-            // 2. Parse the token.
-            // This method validates the signature AUTOMATICALLY.
-            // It will throw an exception if the signature is invalid or the token is malformed.
             Claims claims = jwtParser.parseClaimsJws(token).getBody();
 
-            // 3. Check Expiration against CURRENT TIME (Not IssuedAt)
-            // Note: Most JWT libraries (like JJWT) actually throw an ExpiredJwtException
-            // automatically at step 2, rendering this manual check redundant unless
-            // your parser is configured to ignore expiration.
-            Date expiration = claims.getExpiration();
-            if (expiration != null && expiration.before(new Date())) {
-                return false;
-            }
-
-            return true;
+            Date now = new Date();
+            return claims.getExpiration().after(now);
 
         } catch (Exception e) {
-            throw  new JwtException("Invalid token");
-            // 4. Catch validation errors (ExpiredJwtException, SignatureException, MalformedJwtException)
-            // You should log the error here: logger.error("Invalid JWT: {}", e.getMessage());
-
+            return false;
         }
     }
 
+    public String getSubject(String token) {
+        return jwtParser.parseClaimsJws(token).getBody().getSubject();
     }
+}
+
+
+
+
+
 

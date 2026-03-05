@@ -1,5 +1,6 @@
 package com.example.demo.Configuration;
 
+import com.example.demo.Configuration.Filter.AuthFilter;
 import com.example.demo.Servece.CustumAuthptoide;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -9,12 +10,15 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
 
     @Autowired
     private CustumAuthptoide customAuthProvider;
+    @Autowired
+    private AuthFilter authFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -45,8 +49,9 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 );
 
-                // ✅ From Photo: Basic Auth
+        // ✅ From Photo: Basic Auth
 //                .httpBasic(Customizer.withDefaults());
+        http.addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

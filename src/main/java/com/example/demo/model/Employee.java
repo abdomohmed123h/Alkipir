@@ -26,7 +26,7 @@ public class Employee {
     private String password;
 
     // FetchType.EAGER عشان authorities تتحمل مباشرة
-    @OneToMany(mappedBy = "employee")
+    @OneToMany(mappedBy = "employee", fetch = FetchType.EAGER)
     @JsonManagedReference
     private List<Role> roles;
 }
